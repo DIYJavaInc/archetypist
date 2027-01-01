@@ -5,7 +5,7 @@ import '../styles/globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Archetypist - Relationship Synastry Analyzer',
+  title: 'lone star',
   description: 'Discover your relationship archetype through the ancient wisdom of synastry astrology. Uncover your cosmic connection with AI-powered birth chart analysis.',
   keywords: 'synastry, astrology, relationship compatibility, birth chart, zodiac, horoscope',
   openGraph: {
