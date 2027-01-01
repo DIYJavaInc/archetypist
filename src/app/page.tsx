@@ -10,7 +10,7 @@ export default function LandingPage() {
       <nav className="relative z-10 flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
           <Stars className="text-purple-400 w-6 h-6" />
-          <span className="text-xl font-bold gradient-text">Archetypist</span>
+          <span className="text-xl font-bold gradient-text">lone star</span>
         </div>
         <Link
           href="/analyzer"
