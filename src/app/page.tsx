@@ -34,7 +34,7 @@ export default function LandingPage() {
 
           <p className="text-xl text-slate-400 mb-10 max-w-2xl mx-auto">
             Uncover the archetypal patterns shaping your relationship through the ancient wisdom
-            of synastry astrology, powered by modern AI.
+            of synastry astrology.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -81,7 +81,7 @@ export default function LandingPage() {
             {
               icon: <Heart className="w-8 h-8 text-purple-400" />,
               step: '03',
-              title: 'AI Interpretation',
+              title: 'Synastry Reading',
               description: 'Our AI synthesizes the astrological data into meaningful insights about your relationship dynamics.'
             }
           ].map((item) => (
@@ -235,7 +235,6 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-8 items-center">
           {[
             { icon: <Shield className="w-5 h-5" />, text: 'Secure Payments via Stripe' },
-            { icon: <Zap className="w-5 h-5" />, text: 'Powered by AI' },
             { icon: <Star className="w-5 h-5" />, text: 'Precise Swiss Ephemeris Data' },
           ].map((item) => (
             <div key={item.text} className="flex items-center gap-2 text-slate-400 text-sm">

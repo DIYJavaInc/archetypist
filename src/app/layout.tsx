@@ -6,11 +6,11 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Archetypist - Relationship Synastry Analyzer',
-  description: 'Discover your relationship archetype through the ancient wisdom of synastry astrology. Uncover your cosmic connection with AI-powered birth chart analysis.',
+  description: 'Discover your relationship archetype through the ancient wisdom of synastry astrology. Uncover your cosmic connection with birth chart analysis.',
   keywords: 'synastry, astrology, relationship compatibility, birth chart, zodiac, horoscope',
   openGraph: {
     title: 'Archetypist - Relationship Synastry Analyzer',
-    description: 'Discover your cosmic connection with AI-powered synastry analysis',
+    description: 'Discover your cosmic connection with synastry analysis',
     type: 'website',
   },
 }
