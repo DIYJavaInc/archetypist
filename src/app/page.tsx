@@ -10,7 +10,7 @@ export default function LandingPage() {
       <nav className="relative z-10 flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
           <Stars className="text-purple-400 w-6 h-6" />
-          <span className="text-xl font-bold gradient-text">lone star</span>
+          <span className="text-xl font-bold gradient-text">Archetypist</span>
         </div>
         <Link
           href="/analyzer"
@@ -27,11 +27,6 @@ export default function LandingPage() {
         <div className="absolute top-20 right-1/4 w-64 h-64 bg-pink-900/20 rounded-full blur-3xl" />
 
         <div className="relative">
-          <div className="inline-flex items-center gap-2 bg-purple-900/30 border border-purple-700/50 rounded-full px-4 py-1.5 text-sm text-purple-300 mb-6">
-            <Star className="w-3.5 h-3.5" />
-            AI-Powered Synastry Analysis
-          </div>
-
           <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
             Discover Your{' '}
             <span className="gradient-text">Cosmic Connection</span>
