@@ -65,7 +65,7 @@ export default function ContactPage() {
           <h2 className="text-xl font-semibold mb-4">About Archetypist</h2>
           <p className="text-slate-400 leading-relaxed mb-4">
             Archetypist is a relationship synastry analyzer built by Nova Digital. We combine precise
-            astronomical chart calculations with AI interpretation to reveal the archetypal patterns
+            astronomical chart calculations with synastry interpretation to reveal the archetypal patterns
             shaping your relationships.
           </p>
           <p className="text-slate-400 leading-relaxed">

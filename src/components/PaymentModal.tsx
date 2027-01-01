@@ -72,7 +72,7 @@ export default function PaymentModal({ priceId, sessionId, onSuccess, onClose }:
             'Complete planetary compatibility',
             'All relationship insights',
             'Monthly transit updates',
-            'Priority AI processing',
+            'Priority processing',
           ] : [
             'Complete synastry analysis',
             'All planetary aspects',

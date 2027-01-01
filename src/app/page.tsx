@@ -82,7 +82,7 @@ export default function LandingPage() {
               icon: <Heart className="w-8 h-8 text-purple-400" />,
               step: '03',
               title: 'Synastry Reading',
-              description: 'Our AI synthesizes the astrological data into meaningful insights about your relationship dynamics.'
+              description: 'We synthesize the astrological data into meaningful insights about your relationship dynamics.'
             }
           ].map((item) => (
             <div key={item.step} className="glass-card rounded-2xl p-8 text-center hover:border-purple-700/50 transition-all">
@@ -212,7 +212,7 @@ export default function LandingPage() {
                 'Unlimited analyses',
                 'Multiple relationship tracking',
                 'Monthly transit updates',
-                'Priority AI processing',
+                'Priority processing',
                 'Email report delivery'
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2 text-sm text-slate-400">
