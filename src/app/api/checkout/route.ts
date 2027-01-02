@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
               recurring: { interval: 'month' },
               product_data: {
                 name: 'Archetypist Monthly Subscription',
-                description: 'Unlimited synastry analyses and relationship archetype readings',
+                description: 'Unlimited synastry analyses and relationship archetype readings (up to 5 readings a day)',
               },
             },
             quantity: 1,

@@ -374,7 +374,7 @@ export default function ResultsDisplay({ result, onUnlock, onReset }: ResultsDis
                 className="inline-flex flex-col items-center border border-pink-600/50 text-pink-300 px-8 py-4 rounded-xl font-semibold hover:bg-pink-900/20 transition-all"
               >
                 <span className="text-lg">Unlimited &mdash; $9.99/mo</span>
-                <span className="text-xs opacity-75">Cancel anytime</span>
+                <span className="text-xs opacity-75">Up to 5 readings a day &middot; Cancel anytime</span>
               </button>
             </div>
           </div>

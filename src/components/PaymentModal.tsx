@@ -66,7 +66,7 @@ export default function PaymentModal({ priceId, sessionId, onClose }: PaymentMod
 
         <ul className="space-y-2.5 mb-6">
           {(isMonthly ? [
-            'Unlimited synastry analyses',
+            'Unlimited synastry analyses (up to 5 readings a day)',
             'Complete planetary compatibility',
             'All relationship insights',
             'Monthly transit updates',

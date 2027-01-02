@@ -209,7 +209,7 @@ export default function LandingPage() {
             <ul className="space-y-3 mb-8">
               {[
                 'Everything in Full Reading',
-                'Unlimited analyses',
+                'Unlimited analyses (up to 5 readings a day)',
                 'Multiple relationship tracking',
                 'Monthly transit updates',
                 'Priority processing',
