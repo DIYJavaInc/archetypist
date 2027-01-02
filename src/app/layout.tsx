@@ -5,7 +5,7 @@ import PixelPageView from '@/components/PixelPageView'
 
 const inter = Inter({ subsets: ['latin'] })
 
-const openaiPixel = `!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"Jp8SRHeeSyd3Zo5LsYMNxA",debug:true});`
+const openaiPixel = `!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"Jp8SRHeeSyd3Zo5LsYMNxA",debug:false});`
 
 export const metadata: Metadata = {
   title: 'Archetypist - Relationship Synastry Analyzer',
