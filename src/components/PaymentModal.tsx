@@ -69,8 +69,6 @@ export default function PaymentModal({ priceId, sessionId, onClose }: PaymentMod
             'Unlimited synastry analyses (up to 5 readings a day)',
             'Complete planetary compatibility',
             'All relationship insights',
-            'Monthly transit updates',
-            'Priority processing',
           ] : [
             'Complete synastry analysis',
             'All planetary aspects',

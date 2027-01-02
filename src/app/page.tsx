@@ -210,10 +210,6 @@ export default function LandingPage() {
               {[
                 'Everything in Full Reading',
                 'Unlimited analyses (up to 5 readings a day)',
-                'Multiple relationship tracking',
-                'Monthly transit updates',
-                'Priority processing',
-                'Email report delivery'
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2 text-sm text-slate-400">
                   <span className="text-pink-400">&#10003;</span> {item}
