@@ -21,7 +21,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-slate-400 text-sm mb-12">Last updated: January 1, 2026</p>
+        <p className="text-slate-400 text-sm mb-12">Last updated: January 2, 2027</p>
 
         <div className="space-y-10 text-slate-300 leading-relaxed">
 
@@ -128,7 +128,7 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-semibold text-white mb-3">7. Cookies</h2>
             <p>
               Archetypist uses essential cookies necessary for the Service to function, including
-              session identifiers. We do not use advertising or tracking cookies. You may disable
+              session identifiers. You may disable
               cookies in your browser settings, but this may affect Service functionality.
             </p>
             <p className="mt-3">
