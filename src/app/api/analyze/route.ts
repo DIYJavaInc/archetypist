@@ -8,7 +8,7 @@ import {
   formatChartForPrompt,
   formatAspectsForPrompt,
 } from '@/lib/astrology'
-import { getPaidAnalysisSessionId } from '@/lib/payment'
+import { DAILY_READING_LIMIT, getPayment, isActive, releaseReading, reserveReading, type Payment } from '@/lib/payment'
 import { computeArchetypeScores, buildArchetypeContext } from '@/lib/archetype-scoring'
 
 const anthropic = new Anthropic({
@@ -35,14 +35,31 @@ async function getSavedAnalysis(sessionId: string) {
 }
 
 export async function POST(request: NextRequest) {
+  let reservedSubscriptionId: string | null = null
+
   try {
     const body = await request.json()
-    const { tier = 'free', paymentSessionId } = body
+    const { tier = 'free', paymentSessionId, newReading } = body
     let { person1, person2, existingSessionId } = body
 
     // Full readings are only for completed payments
+    let payment: Payment | null = null
     if (tier !== 'free') {
-      const paidSessionId = await getPaidAnalysisSessionId(paymentSessionId)
+      payment = await getPayment(paymentSessionId)
+      if (!payment) {
+        return NextResponse.json({ error: 'Payment not confirmed' }, { status: 402 })
+      }
+    }
+
+    if (payment && newReading) {
+      // A subscriber asking for another reading
+      if (!isActive(payment.subscription)) {
+        return NextResponse.json({ error: 'Subscription not active' }, { status: 403 })
+      }
+      existingSessionId = undefined
+    } else if (payment) {
+      // The reading this payment was made for
+      const paidSessionId = payment.analysisSessionId
       if (!paidSessionId) {
         return NextResponse.json({ error: 'Payment not confirmed' }, { status: 402 })
       }
@@ -60,6 +77,7 @@ export async function POST(request: NextRequest) {
           compatibilityScore: saved.free_analysis?.compatibilityScore,
           scoring: saved.free_analysis?.scoring,
           fullAnalysis,
+          subscriber: isActive(payment.subscription),
         })
       }
       // Use the birth data the payment was made for; fall back to what the browser sent
@@ -75,6 +93,16 @@ export async function POST(request: NextRequest) {
     }
     if (!person2?.name || !person2?.date || !person2?.location) {
       return NextResponse.json({ error: 'Missing Person 2 data' }, { status: 400 })
+    }
+
+    if (payment && isActive(payment.subscription)) {
+      if (!(await reserveReading(payment.subscription))) {
+        return NextResponse.json(
+          { error: `You've reached today's limit of ${DAILY_READING_LIMIT} full readings. It resets at midnight UTC.` },
+          { status: 429 }
+        )
+      }
+      reservedSubscriptionId = payment.subscription.id
     }
 
     const sessionId = existingSessionId || generateSessionId()
@@ -322,11 +350,15 @@ Provide a detailed JSON response with this EXACT structure (all fields required)
           coreStrengths: parsed.coreStrengths,
           longTermPotential: parsed.longTermPotential,
           practicalAdvice: parsed.practicalAdvice
-        }
+        },
+        subscriber: reservedSubscriptionId !== null,
       })
     }
   } catch (error) {
     console.error('Analyze error:', error)
+    if (reservedSubscriptionId) {
+      await releaseReading(reservedSubscriptionId).catch((err) => console.error('Release reading error:', err))
+    }
     return NextResponse.json(
       { error: 'Analysis failed. Please try again.' },
       { status: 500 }

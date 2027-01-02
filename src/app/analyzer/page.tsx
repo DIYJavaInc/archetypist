@@ -13,6 +13,7 @@ import type { PersonData } from '@/lib/supabase'
 const EMAIL_KEY = 'archetypist_email_captured'
 const MEASURED_PAYMENT_KEY = 'archetypist_measured_payment'
 const PENDING_KEY = 'archetypist_pending_checkout'
+const SUBSCRIPTION_KEY = 'archetypist_subscription'
 
 export interface AnalysisScoring {
   warmth: number
@@ -32,6 +33,7 @@ export interface AnalysisResult {
   archetypeDescription: string
   insights: string[]
   compatibilityScore: number
+  subscriber?: boolean          // true when unlocked by an active monthly plan
   scoring?: AnalysisScoring     // source of truth for archetype classification
   fullAnalysis?: {
     overview: string
@@ -87,12 +89,30 @@ export default function AnalyzerPage() {
     setIsLoading(true)
     setFormData({ person1, person2 })
 
+    const requestReading = (options: object) => fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ person1, person2, ...options })
+    })
+
     try {
-      const response = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ person1, person2, tier: 'free' })
-      })
+      // Subscribers on this browser go straight to the full reading
+      const subscription = localStorage.getItem(SUBSCRIPTION_KEY)
+      let response = await requestReading(
+        subscription
+          ? { tier: 'premium', paymentSessionId: subscription, newReading: true }
+          : { tier: 'free' }
+      )
+
+      if (response.status === 429) {
+        alert((await response.json()).error)
+        return
+      }
+      if (subscription && (response.status === 402 || response.status === 403)) {
+        // The plan has ended: forget it and give the free preview
+        localStorage.removeItem(SUBSCRIPTION_KEY)
+        response = await requestReading({ tier: 'free' })
+      }
 
       if (!response.ok) throw new Error('Analysis failed')
 
@@ -108,7 +128,7 @@ export default function AnalyzerPage() {
       // Read localStorage fresh — no stale state issues
       const alreadyCaptured = localStorage.getItem(EMAIL_KEY) === 'true'
       console.log('[email-gate] captured previously:', alreadyCaptured)
-      setView(alreadyCaptured ? 'results' : 'email-gate')
+      setView(alreadyCaptured || data.fullAnalysis ? 'results' : 'email-gate')
     } catch (error) {
       console.error('Analysis error:', error)
       alert('An error occurred. Please try again.')
@@ -175,7 +195,9 @@ export default function AnalyzerPage() {
         body: JSON.stringify({ ...people, tier: 'premium', paymentSessionId: stripeSession })
       })
       if (!response.ok) throw new Error('Failed to fetch full analysis')
-      setResult(await response.json())
+      const data = await response.json()
+      if (data.subscriber) localStorage.setItem(SUBSCRIPTION_KEY, stripeSession)
+      setResult(data)
       setView('results')
     } catch (error) {
       console.error('Premium analysis error:', error)
