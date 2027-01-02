@@ -58,3 +58,36 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #9333ea;
 }
+
+/* Printing and "Save as PDF": dark text on white paper */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  *,
+  *::before,
+  *::after {
+    color: #1e293b !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: transparent !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .gradient-text {
+    color: #7e22ce !important;
+  }
+
+  .glass-card,
+  li {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+}

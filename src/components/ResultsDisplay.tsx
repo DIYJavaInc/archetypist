@@ -1,6 +1,6 @@
 'use client'
 
-import { Star, Heart, Lock, RotateCcw, Zap, TrendingUp, AlertCircle, CheckCircle, AlertTriangle, ShieldCheck, Phone } from 'lucide-react'
+import { Star, Heart, Lock, Download, RotateCcw, Zap, TrendingUp, AlertCircle, CheckCircle, AlertTriangle, ShieldCheck, Phone } from 'lucide-react'
 import type { AnalysisResult } from '@/app/analyzer/page'
 import ShareSection from './ShareSection'
 import { getArchetypeSafety, type RiskLevel } from '@/lib/archetype-safety'
@@ -98,7 +98,7 @@ function ArchetypeSafetyCard({ archetype }: { archetype: string }) {
       <summary className="flex items-center gap-2 px-5 py-4 cursor-pointer list-none select-none">
         {s.icon}
         <span className={`text-sm font-semibold ${s.label}`}>{safety.awarenessTitle}</span>
-        <span className="ml-auto text-slate-500 text-sm group-open:rotate-180 transition-transform">›</span>
+        <span className="ml-auto text-slate-500 text-sm group-open:rotate-180 transition-transform print:hidden">›</span>
       </summary>
       <div className="px-5 pb-5 space-y-3">
         <p className="text-slate-300 text-sm leading-relaxed">{safety.intro}</p>
@@ -133,8 +133,8 @@ function GlobalSafetyBanner() {
       <summary className="flex items-center gap-2 px-5 py-4 cursor-pointer list-none select-none">
         <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
         <span className="text-sm font-semibold text-amber-400">Safety Reminder</span>
-        <span className="text-slate-500 text-xs ml-2">— expand to read</span>
-        <span className="ml-auto text-slate-500 text-sm group-open:rotate-180 transition-transform">›</span>
+        <span className="text-slate-500 text-xs ml-2 print:hidden">— expand to read</span>
+        <span className="ml-auto text-slate-500 text-sm group-open:rotate-180 transition-transform print:hidden">›</span>
       </summary>
       <div className="px-5 pb-5 space-y-3">
         <p className="text-slate-300 text-sm font-semibold">No archetype justifies abuse. Being "fated" together does not mean staying in harm.</p>
@@ -176,6 +176,21 @@ function GlobalSafetyBanner() {
   )
 }
 
+// Opens the print window, where customers choose "Save as PDF". Print styles are in globals.css.
+function downloadPdf(archetype: string) {
+  const title = document.title
+  const collapsed = Array.from(document.querySelectorAll<HTMLDetailsElement>('details:not([open])'))
+
+  window.addEventListener('afterprint', () => {
+    document.title = title
+    collapsed.forEach((d) => { d.open = false })
+  }, { once: true })
+
+  document.title = `Archetypist Full Reading - ${archetype}` // becomes the suggested file name
+  collapsed.forEach((d) => { d.open = true })
+  window.print()
+}
+
 export default function ResultsDisplay({ result, onUnlock, onReset }: ResultsDisplayProps) {
   // scoring.finalArchetype is the source of truth; result.archetype is the same value but kept for compat
   const displayArchetype = result.scoring?.finalArchetype ?? result.archetype
@@ -214,7 +229,9 @@ export default function ResultsDisplay({ result, onUnlock, onReset }: ResultsDis
       </div>
 
       {/* Social sharing */}
-      <ShareSection archetype={displayArchetype} compatibilityScore={result.compatibilityScore} />
+      <div className="print:hidden">
+        <ShareSection archetype={displayArchetype} compatibilityScore={result.compatibilityScore} />
+      </div>
 
       {/* Archetype-specific safety awareness */}
       <ArchetypeSafetyCard archetype={displayArchetype} />
@@ -222,6 +239,17 @@ export default function ResultsDisplay({ result, onUnlock, onReset }: ResultsDis
       {/* Full Analysis (Premium) */}
       {result.fullAnalysis ? (
         <div className="space-y-6">
+          <div className="text-center print:hidden">
+            <button
+              onClick={() => downloadPdf(displayArchetype)}
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
+            >
+              <Download className="w-4 h-4" />
+              Download PDF
+            </button>
+            <p className="text-slate-500 text-xs mt-2">Choose &ldquo;Save as PDF&rdquo; in the window that opens</p>
+          </div>
+
           {/* Global safety banner — shown at top of full premium reading */}
           <GlobalSafetyBanner />
 
@@ -382,7 +410,7 @@ export default function ResultsDisplay({ result, onUnlock, onReset }: ResultsDis
       )}
 
       {/* Reset Button */}
-      <div className="text-center">
+      <div className="text-center print:hidden">
         <button
           onClick={onReset}
           className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm"

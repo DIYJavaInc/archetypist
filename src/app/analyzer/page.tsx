@@ -222,7 +222,7 @@ export default function AnalyzerPage() {
             <Stars className="text-purple-400 w-6 h-6" />
             <span className="text-xl font-bold gradient-text">Archetypist</span>
           </Link>
-          <Link href="/#pricing" className="text-slate-400 hover:text-white text-sm transition-colors">
+          <Link href="/#pricing" className="text-slate-400 hover:text-white text-sm transition-colors print:hidden">
             Pricing
           </Link>
         </nav>
