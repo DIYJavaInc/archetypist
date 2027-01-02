@@ -7,11 +7,10 @@ import { measure } from '@/lib/pixel'
 interface PaymentModalProps {
   priceId: string
   sessionId: string
-  onSuccess: (sessionId: string) => void
   onClose: () => void
 }
 
-export default function PaymentModal({ priceId, sessionId, onSuccess, onClose }: PaymentModalProps) {
+export default function PaymentModal({ priceId, sessionId, onClose }: PaymentModalProps) {
   const [isLoading, setIsLoading] = useState(false)
 
   const isMonthly = priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_MONTHLY
@@ -39,9 +38,6 @@ export default function PaymentModal({ priceId, sessionId, onSuccess, onClose }:
       setIsLoading(false)
     }
   }
-
-  // onSuccess is available for future use (e.g. webhook-confirmed success flow)
-  void onSuccess
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

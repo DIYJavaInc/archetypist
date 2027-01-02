@@ -8,6 +8,7 @@ import {
   formatChartForPrompt,
   formatAspectsForPrompt,
 } from '@/lib/astrology'
+import { getPaidAnalysisSessionId } from '@/lib/payment'
 import { computeArchetypeScores, buildArchetypeContext } from '@/lib/archetype-scoring'
 
 const anthropic = new Anthropic({
@@ -18,10 +19,53 @@ function generateSessionId(): string {
   return `sess_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 }
 
+async function getSavedAnalysis(sessionId: string) {
+  try {
+    const { data, error } = await getServiceClient()
+      .from('analyses')
+      .select('*')
+      .eq('session_id', sessionId)
+      .maybeSingle()
+    if (error) console.error('DB read error (non-fatal):', error)
+    return data
+  } catch (err) {
+    console.error('DB read error (non-fatal):', err)
+    return null
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { person1, person2, tier = 'free', existingSessionId } = body
+    const { tier = 'free', paymentSessionId } = body
+    let { person1, person2, existingSessionId } = body
+
+    // Full readings are only for completed payments
+    if (tier !== 'free') {
+      const paidSessionId = await getPaidAnalysisSessionId(paymentSessionId)
+      if (!paidSessionId) {
+        return NextResponse.json({ error: 'Payment not confirmed' }, { status: 402 })
+      }
+      existingSessionId = paidSessionId
+
+      const saved = await getSavedAnalysis(paidSessionId)
+      if (saved?.full_analysis) {
+        // Already delivered (e.g. page refresh): return the same reading
+        const { archetype, archetypeDescription, insights, ...fullAnalysis } = saved.full_analysis
+        return NextResponse.json({
+          sessionId: paidSessionId,
+          archetype,
+          archetypeDescription,
+          insights,
+          compatibilityScore: saved.free_analysis?.compatibilityScore,
+          scoring: saved.free_analysis?.scoring,
+          fullAnalysis,
+        })
+      }
+      // Use the birth data the payment was made for; fall back to what the browser sent
+      person1 = saved?.person1_data ?? person1
+      person2 = saved?.person2_data ?? person2
+    }
 
     console.log('[analyze] received person1:', JSON.stringify(person1))
     console.log('[analyze] received person2:', JSON.stringify(person2))
@@ -218,7 +262,7 @@ Provide a detailed JSON response with this EXACT structure (all fields required)
 
       const message = await anthropic.messages.create({
         model: 'claude-opus-4-5',
-        max_tokens: 2200,
+        max_tokens: 4000,
         messages: [{ role: 'user', content: premiumPrompt }]
       })
 
@@ -234,7 +278,7 @@ Provide a detailed JSON response with this EXACT structure (all fields required)
       // Update Supabase record
       try {
         const supabase = getServiceClient()
-        await supabase.from('analyses').upsert({
+        const { error: saveError } = await supabase.from('analyses').upsert({
           session_id: sessionId,
           person1_name: person1.name,
           person2_name: person2.name,
@@ -252,6 +296,7 @@ Provide a detailed JSON response with this EXACT structure (all fields required)
           tier: 'premium',
           updated_at: new Date().toISOString()
         }, { onConflict: 'session_id' })
+        if (saveError) console.error('Premium save error (non-fatal):', saveError)
       } catch (dbError) {
         console.error('DB error (non-fatal):', dbError)
       }

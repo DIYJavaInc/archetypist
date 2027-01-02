@@ -36,7 +36,8 @@ export async function POST(request: NextRequest) {
     }
 
     const isSubscription = priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_MONTHLY
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+    // Return customers to the same address they left, where their birth details are saved
+    const appUrl = request.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = isSubscription
       ? [

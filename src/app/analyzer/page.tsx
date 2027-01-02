@@ -12,6 +12,7 @@ import type { PersonData } from '@/lib/supabase'
 
 const EMAIL_KEY = 'archetypist_email_captured'
 const MEASURED_PAYMENT_KEY = 'archetypist_measured_payment'
+const PENDING_KEY = 'archetypist_pending_checkout'
 
 export interface AnalysisScoring {
   warmth: number
@@ -49,8 +50,8 @@ export interface AnalysisResult {
   }
 }
 
-// Three explicit view states — no overlay, no z-index, no modal CSS tricks
-type View = 'form' | 'email-gate' | 'results'
+// Explicit view states — no overlay, no z-index, no modal CSS tricks
+type View = 'form' | 'email-gate' | 'results' | 'paid'
 
 export default function AnalyzerPage() {
   const [view, setView] = useState<View>('form')
@@ -61,19 +62,23 @@ export default function AnalyzerPage() {
   const [emailValue, setEmailValue] = useState('')
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [selectedPriceId, setSelectedPriceId] = useState<string>('')
+  const [paidError, setPaidError] = useState(false)
   const [formData, setFormData] = useState<{ person1: PersonData; person2: PersonData } | null>(null)
 
-  // Stripe redirects here after a completed payment. Count each payment once, even on refresh.
+  // Stripe redirects here after a completed payment
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const stripeSession = params.get('stripe_session')
     if (params.get('payment') !== 'success' || !stripeSession) return
+    loadPaidReading(stripeSession, params.get('session_id'))
+
+    // Count each payment once, even on refresh
     if (localStorage.getItem(MEASURED_PAYMENT_KEY) === stripeSession) return
     localStorage.setItem(MEASURED_PAYMENT_KEY, stripeSession)
 
     if (params.get('plan') === 'monthly') {
       measure('subscription_created', 'plan_enrollment')
-    } else {
+    } else if (params.get('plan') === 'onetime') {
       measure('order_created', 'contents')
     }
   }, [])
@@ -143,38 +148,44 @@ export default function AnalyzerPage() {
 
 
   const handleUnlock = (priceId: string) => {
+    if (formData && result) {
+      localStorage.setItem(PENDING_KEY, JSON.stringify({ sessionId: result.sessionId, ...formData }))
+    }
     setSelectedPriceId(priceId)
     setShowPaymentModal(true)
   }
 
-  const handlePaymentSuccess = async (sessionId: string) => {
-    setShowPaymentModal(false)
-    if (!formData || !result) return
-
-    setIsLoading(true)
+  // Fetch the full reading after Stripe sends the customer back
+  const loadPaidReading = async (stripeSession: string, sessionId: string | null) => {
+    setView('paid')
+    setPaidError(false)
     try {
+      // Birth details saved just before checkout, in case the server has no copy
+      let pending = null
+      try {
+        pending = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null')
+      } catch {}
+      const people = pending && pending.sessionId === sessionId
+        ? { person1: pending.person1, person2: pending.person2 }
+        : {}
+
       const response = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          person1: formData.person1,
-          person2: formData.person2,
-          tier: 'premium',
-          paymentSessionId: sessionId,
-          existingSessionId: result.sessionId
-        })
+        body: JSON.stringify({ ...people, tier: 'premium', paymentSessionId: stripeSession })
       })
       if (!response.ok) throw new Error('Failed to fetch full analysis')
-      const data = await response.json()
-      setResult(data)
+      setResult(await response.json())
+      setView('results')
     } catch (error) {
       console.error('Premium analysis error:', error)
-    } finally {
-      setIsLoading(false)
+      setPaidError(true)
     }
   }
 
   const handleReset = () => {
+    // Drop payment details from the address so a refresh doesn't reopen the paid reading
+    window.history.replaceState(null, '', '/analyzer')
     setView('form')
     setResult(null)
     setEmailValue('')
@@ -280,6 +291,39 @@ export default function AnalyzerPage() {
             </div>
           )}
 
+          {/* ── Returned from Stripe: full reading loading, or retry ── */}
+          {view === 'paid' && (
+            <div className="max-w-lg mx-auto glass-card rounded-2xl p-8 text-center border border-purple-700/50">
+              {paidError ? (
+                <>
+                  <h2 className="text-2xl font-bold mb-2">We couldn&apos;t load your reading</h2>
+                  <p className="text-slate-400 text-sm mb-6">
+                    You won&apos;t be charged again. Please try again, or email{' '}
+                    <a href="mailto:support@archetypist.pro" className="text-purple-400 hover:underline">
+                      support@archetypist.pro
+                    </a>{' '}
+                    and we&apos;ll sort it out.
+                  </p>
+                  <button
+                    onClick={() => {
+                      const params = new URLSearchParams(window.location.search)
+                      loadPaidReading(params.get('stripe_session')!, params.get('session_id'))
+                    }}
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
+                  >
+                    Try Again
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Loader2 className="w-10 h-10 text-purple-400 animate-spin mx-auto mb-5" />
+                  <h2 className="text-2xl font-bold mb-2">Thank you! Preparing your full reading</h2>
+                  <p className="text-slate-400 text-sm">This can take up to a minute. Please keep this page open.</p>
+                </>
+              )}
+            </div>
+          )}
+
           {/* ── STATE 3: Full results ── */}
           {view === 'results' && result && (
             <ResultsDisplay
@@ -295,7 +339,6 @@ export default function AnalyzerPage() {
           <PaymentModal
             priceId={selectedPriceId}
             sessionId={result?.sessionId || ''}
-            onSuccess={handlePaymentSuccess}
             onClose={() => setShowPaymentModal(false)}
           />
         )}
