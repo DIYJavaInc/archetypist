@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { X, Loader2, Lock, Shield, Star } from 'lucide-react'
+import { measure } from '@/lib/pixel'
 
 interface PaymentModalProps {
   priceId: string
@@ -17,6 +18,7 @@ export default function PaymentModal({ priceId, sessionId, onSuccess, onClose }:
 
   const handleCheckout = async () => {
     setIsLoading(true)
+    measure('checkout_started', 'contents')
     try {
       const response = await fetch('/api/checkout', {
         method: 'POST',

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import '../styles/globals.css'
+import PixelPageView from '@/components/PixelPageView'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -28,6 +29,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: openaiPixel }} />
       </head>
       <body className={`${inter.className} bg-slate-900 text-white min-h-screen`}>
+        <PixelPageView />
         {children}
       </body>
     </html>

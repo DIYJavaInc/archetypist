@@ -1,15 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Stars, Mail, Loader2, Lock } from 'lucide-react'
 import StripeProvider from '@/components/StripeProvider'
 import AnalyzerForm from '@/components/AnalyzerForm'
 import ResultsDisplay from '@/components/ResultsDisplay'
 import PaymentModal from '@/components/PaymentModal'
+import { measure } from '@/lib/pixel'
 import type { PersonData } from '@/lib/supabase'
 
 const EMAIL_KEY = 'archetypist_email_captured'
+const MEASURED_PAYMENT_KEY = 'archetypist_measured_payment'
 
 export interface AnalysisScoring {
   warmth: number
@@ -60,6 +62,21 @@ export default function AnalyzerPage() {
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [selectedPriceId, setSelectedPriceId] = useState<string>('')
   const [formData, setFormData] = useState<{ person1: PersonData; person2: PersonData } | null>(null)
+
+  // Stripe redirects here after a completed payment. Count each payment once, even on refresh.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const stripeSession = params.get('stripe_session')
+    if (params.get('payment') !== 'success' || !stripeSession) return
+    if (localStorage.getItem(MEASURED_PAYMENT_KEY) === stripeSession) return
+    localStorage.setItem(MEASURED_PAYMENT_KEY, stripeSession)
+
+    if (params.get('plan') === 'monthly') {
+      measure('subscription_created', 'plan_enrollment')
+    } else {
+      measure('order_created', 'contents')
+    }
+  }, [])
 
   const handleAnalyze = async (person1: PersonData, person2: PersonData) => {
     setIsLoading(true)
@@ -113,6 +130,8 @@ export default function AnalyzerPage() {
       })
       const json = await res.json()
       console.log('[email-gate] API response:', json)
+      // Only count emails that were saved and are new
+      if (json.success && !json.existing) measure('lead_created', 'customer_action')
     } catch (err) {
       console.warn('[email-gate] API error (non-fatal):', err)
     }

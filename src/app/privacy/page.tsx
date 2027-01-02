@@ -48,7 +48,7 @@ export default function PrivacyPage() {
               <li>Browser type, IP address, and device information</li>
               <li>Pages visited and actions taken on the Service</li>
               <li>Session identifiers generated for each analysis</li>
-              <li>Cookies and similar tracking technologies (see Section 7)</li>
+              <li>Cookies and similar tracking technologies</li>
             </ul>
           </section>
 
@@ -125,16 +125,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-white mb-3">7. Cookies</h2>
-            <p>
-              Archetypist uses essential cookies necessary for the Service to function, including
-              session identifiers. We do not use advertising or tracking cookies. You may disable
-              cookies in your browser settings, but this may affect Service functionality.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-white mb-3">8. Your Rights</h2>
+            <h2 className="text-xl font-semibold text-white mb-3">7. Your Rights</h2>
             <p className="mb-3">Depending on your jurisdiction, you may have the right to:</p>
             <ul className="list-disc list-inside space-y-1">
               <li>Access the personal information we hold about you</li>
@@ -152,7 +143,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-white mb-3">9. Children&apos;s Privacy</h2>
+            <h2 className="text-xl font-semibold text-white mb-3">8. Children&apos;s Privacy</h2>
             <p>
               Archetypist is not directed to children under the age of 13. We do not knowingly collect
               personal information from children under 13. If you believe we have inadvertently collected
@@ -161,7 +152,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-white mb-3">10. Changes to This Policy</h2>
+            <h2 className="text-xl font-semibold text-white mb-3">9. Changes to This Policy</h2>
             <p>
               We may update this Privacy Policy from time to time. We will notify you of material changes
               by updating the &ldquo;Last updated&rdquo; date at the top of this page. Continued use of the
@@ -170,7 +161,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-white mb-3">11. Contact Us</h2>
+            <h2 className="text-xl font-semibold text-white mb-3">10. Contact Us</h2>
             <p>
               If you have questions about this Privacy Policy, please contact us at:{' '}
               <a href="mailto:support@archetypist.pro" className="text-purple-400 hover:underline">

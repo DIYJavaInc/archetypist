@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       payment_method_types: ['card'],
       line_items: lineItems,
       mode: isSubscription ? 'subscription' : 'payment',
-      success_url: `${appUrl}/analyzer?payment=success&session_id=${sessionId}&stripe_session={CHECKOUT_SESSION_ID}`,
+      success_url: `${appUrl}/analyzer?payment=success&session_id=${sessionId}&plan=${isSubscription ? 'monthly' : 'onetime'}&stripe_session={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/analyzer?payment=cancelled`,
       metadata: { analysisSessionId: sessionId },
       allow_promotion_codes: true,
